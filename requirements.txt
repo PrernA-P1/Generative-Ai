@@ -1,0 +1,10 @@
+flask
+flask-login
+flask-sqlalchemy
+flask-bcrypt
+pandas
+faker
+reportlab
+python-docx
+openpyxl
+gunicorn

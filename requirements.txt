@@ -8,3 +8,5 @@ reportlab
 python-docx
 openpyxl
 gunicorn
+tabulate
+lxml

@@ -13,8 +13,9 @@ from docx import Document
 from flask import jsonify, send_file
 import os
 
-app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(24)fake = Faker()
+app = Flask(__name__, template_folder=".")
+app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(24)
+fake = Faker()
 
 # -------------------------------------------------
 # DATABASE & LOGIN SETUP
@@ -22,7 +23,7 @@ app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(24)fake = Faker()
 # app.py mein ye change karein
 # Isme colon (:) ka dhyan rakhein localhost ke baad
 # Is line ko copy karke app.py mein paste karein
-app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:@127.0.0.1:3306/datamimic_db'
+app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', 'sqlite:///datamimic.db')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db = SQLAlchemy(app)
@@ -226,7 +227,7 @@ def signup():
             return redirect(url_for('login'))
         except:
             return "Username already exists!"
-    return render_template('signup.html')
+    return render_template('Signup.html')
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
@@ -355,7 +356,7 @@ def generate():
         elif output_format == "docx": 
             generate_word(df, path)
         elif output_format == "xml":
-            df.to_xml(path, index=False)
+            df.rename(columns=lambda c: c.replace(" ", "_").replace("/", "_")).to_xml(path, index=False)
         elif output_format == "html":
             df.to_html(path, index=False, classes="table table-striped")
         elif output_format == "md":
@@ -387,6 +388,10 @@ def generate():
     except Exception as e:
         print(f"CRITICAL ERROR: {e}")
         return f"System Error: {str(e)}", 500
+
+@app.route("/static/images/logo.png")
+def logo():
+    return send_file(os.path.join(app.root_path, "Logo.png"))
 
 if __name__ == "__main__":
     app.run(debug=True)
